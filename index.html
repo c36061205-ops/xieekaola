@@ -39,75 +39,6 @@
   --bub-radius-tail: 5px;
 }
 
-  #bootLoading{
-  position:fixed; inset:0; z-index:99999;
-  display:flex; flex-direction:column;
-  align-items:center; justify-content:center;
-  overflow:hidden;
-  background:linear-gradient(160deg,
-    color-mix(in srgb, var(--theme) 8%, var(--bg)) 0%,
-    #ffffff 55%,
-    color-mix(in srgb, var(--theme) 8%, var(--bg)) 100%);
-  transition:opacity .9s ease;
-}
-#bootLoading.boot-hide{ opacity:0; pointer-events:none; }
-
-.boot-blob{ position:absolute; border-radius:50%; z-index:0; background:var(--theme); }
-.boot-blob.b1{ width:280px;height:280px; top:12%; left:-8%; opacity:.55;
-  filter:blur(50px) hue-rotate(0deg) brightness(1.05);
-  animation:bootDrift1 14s ease-in-out infinite alternate; }
-.boot-blob.b2{ width:240px;height:240px; bottom:10%; right:-6%; opacity:.42;
-  filter:blur(50px) hue-rotate(40deg) brightness(1.1);
-  animation:bootDrift2 16s ease-in-out infinite alternate; }
-.boot-blob.b3{ width:200px;height:200px; top:42%; right:22%; opacity:.38;
-  filter:blur(50px) hue-rotate(-40deg) brightness(1.1);
-  animation:bootDrift1 18s ease-in-out infinite alternate-reverse; }
-@keyframes bootDrift1{ 0%{transform:translate(0,0);} 100%{transform:translate(30px,40px);} }
-@keyframes bootDrift2{ 0%{transform:translate(0,0);} 100%{transform:translate(-40px,-30px);} }
-
-.boot-sparks{ position:absolute; inset:0; z-index:1; pointer-events:none; }
-.boot-sparks span{ position:absolute; top:-20px; opacity:0; color:var(--theme);
-  animation:bootFall linear infinite; }
-@keyframes bootFall{
-  0%{ transform:translateY(0) rotate(0); opacity:0; }
-  10%{ opacity:.85; } 90%{ opacity:.85; }
-  100%{ transform:translateY(105vh) rotate(360deg); opacity:0; }
-}
-
-.boot-core{ position:relative; z-index:2; margin-bottom:38px;
-  display:flex; gap:12px; align-items:flex-end; height:40px; }
-.boot-core .d{ width:12px; height:12px; border-radius:50%; background:var(--theme);
-  box-shadow:0 4px 10px color-mix(in srgb, var(--theme) 45%, transparent);
-  animation:bootJump 1.4s ease-in-out infinite; }
-.boot-core .d:nth-child(1){ filter:hue-rotate(-30deg) brightness(1.05); }
-.boot-core .d:nth-child(2){ animation-delay:.2s; }
-.boot-core .d:nth-child(3){ filter:hue-rotate(30deg) brightness(1.05); animation-delay:.4s; }
-@keyframes bootJump{ 0%,100%{ transform:translateY(0); opacity:.7; } 50%{ transform:translateY(-16px); opacity:1; } }
-
-.boot-quote{
-  color:color-mix(in srgb, var(--theme) 75%, #5a3a44);
-  font-size:16px; letter-spacing:2px; line-height:1.7;
-  padding:0 40px; text-align:center;
-  min-height:26px; position:relative; z-index:2;
-  margin-bottom:34px; font-weight:400;
-}
-.boot-quote.show{ animation:bootQin 1.1s cubic-bezier(.2,.7,.2,1); }
-@keyframes bootQin{
-  0%{ opacity:0; transform:translateY(12px) scale(.96); filter:blur(3px); }
-  100%{ opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
-}
-
-.boot-bar{ width:160px; height:6px; border-radius:6px;
-  background:color-mix(in srgb, var(--theme) 18%, transparent);
-  overflow:hidden; position:relative; z-index:2; }
-.boot-bar-fill{ height:100%; width:0%; border-radius:6px;
-  background:var(--theme); transition:width .25s ease;
-  position:relative; overflow:hidden; }
-.boot-bar-fill::after{ content:''; position:absolute; inset:0;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb,#fff 60%, transparent), transparent);
-  animation:bootShine 1.8s linear infinite; }
-@keyframes bootShine{ 0%{transform:translateX(-100%);} 100%{transform:translateX(200%);} }
 
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   body{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "HarmonyOS Sans", system-ui, sans-serif;background:#000;display:flex;justify-content:center;align-items:flex-start;height:100vh;height:100dvh;overflow:hidden;}
@@ -4312,17 +4243,6 @@ body.has-status-blur #phone #statusbar.dark{
 <body>
 
 <script src="./sound.js"></script>   <!-- 加上这个斜杠和点，防止路径出错 -->
-<!-- ===== 启动加载页 ===== -->
-<div id="bootLoading">
-  <div class="boot-blob b1"></div>
-  <div class="boot-blob b2"></div>
-  <div class="boot-blob b3"></div>
-  <div class="boot-sparks" id="bootSparks"></div>
-
-  <div class="boot-core"><div class="d"></div><div class="d"></div><div class="d"></div></div>
-  <div id="bootQuote" class="boot-quote"></div>
-  <div class="boot-bar"><div id="bootBarFill" class="boot-bar-fill"></div></div>
-</div>
 
 <script>
 // ===== 全局错误捕获系统 =====
@@ -4466,8 +4386,277 @@ body.has-status-blur #phone #statusbar.dark{
   }
   
 
+
+/* ==================== 🔒 锁屏（iOS 风 · 磨砂） ==================== */
+#lockScreen{
+  position:absolute; top:0; right:0; bottom:0; left:0;
+  z-index:99999; overflow:hidden; border-radius:inherit;
+  background:var(--bg,#111);
+
+  --fg:#fff;
+  --fg-2:rgba(255,255,255,.80);
+  --stroke:rgba(255,255,255,.78);
+  --key-a:rgba(255,255,255,.26);
+  --key-b:rgba(255,255,255,.13);
+  --key-c:rgba(255,255,255,.07);
+  --key-bd:rgba(255,255,255,.24);
+  --key-hi:rgba(255,255,255,.34);
+  --key-press:rgba(255,255,255,.44);
+  --txt-shadow:0 1px 14px rgba(0,0,0,.35);
+
+  animation:lkIn .42s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes lkIn{
+  from{ opacity:0; transform:scale(1.035); }
+  to{ opacity:1; transform:none; }
+}
+
+/* 浅色壁纸：自动切深色文字 + 更轻的暗化 */
+#lockScreen.light{
+  --fg:#16161a;
+  --fg-2:rgba(0,0,0,.55);
+  --stroke:rgba(0,0,0,.42);
+  --key-a:rgba(255,255,255,.72);
+  --key-b:rgba(255,255,255,.48);
+  --key-c:rgba(255,255,255,.34);
+  --key-bd:rgba(255,255,255,.85);
+  --key-hi:rgba(255,255,255,.95);
+  --key-press:rgba(255,255,255,.92);
+  --txt-shadow:none;
+}
+
+#lockScreen.lk-out{
+  animation:none;
+  opacity:0; transform:scale(1.09);
+  pointer-events:none;
+  transition:opacity .46s ease, transform .46s cubic-bezier(.4,0,.2,1);
+}
+
+/* 壁纸层 */
+.lk-bg{
+  position:absolute; top:0; right:0; bottom:0; left:0;
+  background-size:cover; background-position:center;
+  transform:scale(1.03);
+  filter:saturate(var(--sat,118%)) blur(var(--blur,6px));
+}
+
+/* 暗化渐变（保证文字可读，但不把颜色压死） */
+.lk-tint{
+  position:absolute; top:0; right:0; bottom:0; left:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(0,0,0,calc(var(--dim,.26) * 1.3)) 0%,
+    rgba(0,0,0,calc(var(--dim,.26) * 0.35)) 20%,
+    rgba(0,0,0,0) 42%,
+    rgba(0,0,0,calc(var(--dim,.26) * 0.22)) 66%,
+    rgba(0,0,0,calc(var(--dim,.26) * 1.5)) 100%);
+}
+#lockScreen.light .lk-tint{
+  background:linear-gradient(180deg,
+    rgba(0,0,0,.07) 0%,
+    rgba(0,0,0,.02) 22%,
+    rgba(0,0,0,0) 44%,
+    rgba(0,0,0,.02) 66%,
+    rgba(0,0,0,.10) 100%);
+}
+
+.lk-in{
+  position:absolute; top:0; right:0; bottom:0; left:0;
+  display:flex; flex-direction:column;
+  padding:0 26px 40px;
+  color:var(--fg); text-shadow:var(--txt-shadow);
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+#lockScreen.light .lk-in{ color:#16161a; text-shadow:none; }
+
+/* 状态栏 */
+.lk-status{
+  flex:none; height:48px;
+  display:flex; align-items:center; justify-content:flex-end;
+  padding:0 2px; opacity:.95;
+}
+.lk-sr{ display:flex; align-items:center; gap:6px; }
+.lk-batt{
+  width:24px; height:12px; border:1.4px solid var(--stroke); border-radius:3.5px;
+  padding:1.5px; position:relative; display:inline-block;
+}
+.lk-batt i{ display:block; height:100%; width:78%; background:var(--fg); border-radius:1.5px; }
+.lk-batt::after{
+  content:''; position:absolute; right:-3.6px; top:3.4px;
+  width:1.8px; height:4px; background:var(--stroke); border-radius:0 1px 1px 0;
+}
+
+/* 时钟区 */
+.lk-clock{ flex:none; display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+.lk-lockico{ width:21px; height:21px; opacity:.92; margin-bottom:9px; transition:opacity .3s; }
+.lk-date{ font-size:16px; font-weight:500; letter-spacing:.5px; opacity:.95; }
+.lk-time{
+  font-size:clamp(54px, 10.1vh, 88px);
+  line-height:1.0; font-weight:200; letter-spacing:-2.5px;
+  margin-top:-1px; font-variant-numeric:tabular-nums;
+  font-family:"SF Pro Display", -apple-system, "Segoe UI Light", "Segoe UI", sans-serif;
+}
+
+/* 中部：同步提示 */
+.lk-mid{
+  flex:1 1 auto; min-height:40px;
+  display:flex; align-items:center; justify-content:center;
+}
+.lk-sync{
+  display:none; align-items:center; gap:9px;
+  font-size:13.5px; font-weight:500; color:var(--fg);
+  padding:9px 17px 9px 14px; border-radius:999px;
+  background:rgba(255,255,255,.16);
+  border:.6px solid var(--key-bd);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter:blur(20px) saturate(170%);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  white-space:nowrap;
+}
+.lk-sync.on{ display:flex; animation:lkSyncIn .34s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes lkSyncIn{
+  from{ opacity:0; transform:translateY(8px) scale(.95); }
+  to{ opacity:1; transform:none; }
+}
+.lk-spin{
+  width:13px; height:13px; flex:none; border-radius:50%;
+  border:1.8px solid var(--stroke); border-top-color:var(--fg); opacity:.9;
+  animation:lkSpin .8s linear infinite;
+}
+@keyframes lkSpin{ to{ transform:rotate(360deg); } }
+
+/* 底部 */
+.lk-bottom{ flex:none; }
+.lk-hint{
+  height:20px; text-align:center; font-size:13.5px; font-weight:500;
+  color:var(--fg-2);
+}
+.lk-hint.err{ color:#ff6b6b; }
+.lk-hint.ok{ color:#25b56a; }
+#lockScreen:not(.light) .lk-hint.ok{ color:#8ff0b4; }
+
+.lk-dots{ display:flex; justify-content:center; align-items:center; gap:16px; height:14px; margin:8px 0 22px; }
+.lk-dot{
+  width:11.5px; height:11.5px; border-radius:50%;
+  border:1.3px solid var(--stroke); background:transparent;
+  transition:transform .15s;
+}
+.lk-dot.fill{ background:var(--fg); border-color:var(--fg); transform:scale(1.08); }
+.lk-dot.err{ background:#ff6b6b; border-color:#ff6b6b; }
+.lk-dot.ok{ background:#25c06e; border-color:#25c06e; }
+.lk-dots.shake{ animation:lkShake .44s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes lkShake{
+  10%,90%{ transform:translateX(-2px); }
+  20%,80%{ transform:translateX(4px); }
+  30%,50%,70%{ transform:translateX(-7px); }
+  40%,60%{ transform:translateX(7px); }
+}
+
+/* 键盘：1fr + aspect-ratio，保证永远是正圆 */
+.lk-keypad{
+  display:grid; grid-template-columns:repeat(3,1fr);
+  width:min(276px, 100%); margin:0 auto;
+  column-gap:12px; row-gap:min(18px, 2.2vh);
+}
+.lk-key{
+  width:100%; max-width:78px; aspect-ratio:1 / 1;
+  justify-self:center;
+  border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; user-select:none; -webkit-user-select:none;
+  background:radial-gradient(130% 110% at 50% -10%,
+    var(--key-a) 0%, var(--key-b) 48%, var(--key-c) 100%);
+  border:.7px solid var(--key-bd);
+  box-shadow:
+    inset 0 1px 0 var(--key-hi),
+    inset 0 -1px 1px rgba(0,0,0,.06),
+    0 2px 8px rgba(0,0,0,.10);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  transition:transform .09s ease;
+}
+.lk-key:active{
+  transform:scale(.93);
+  background:radial-gradient(130% 110% at 50% -10%, var(--key-press), var(--key-b));
+}
+.lk-key.empty{ background:none; border:none; box-shadow:none; backdrop-filter:none; cursor:default; }
+.lk-key.fn{ background:none; border:none; box-shadow:none; backdrop-filter:none; }
+.lk-key.fn:active{ background:rgba(255,255,255,.16); }
+.lk-kn{
+  font-size:clamp(26px, 3.4vh, 33px); font-weight:300; line-height:1; letter-spacing:.5px;
+  font-family:"SF Pro Display", -apple-system, "Segoe UI Light", "Segoe UI", sans-serif;
+}
+.lk-ks{ font-size:9.5px; font-weight:600; letter-spacing:1.5px; opacity:.8; margin-top:4px; }
+
+.lk-actions{
+  display:flex; justify-content:space-between;
+  padding:16px 2px 0; font-size:13.5px; font-weight:500; color:var(--fg-2);
+}
+.lk-actions span{ cursor:pointer; padding:6px 8px; }
+.lk-actions span:active{ opacity:.5; }
 </style>
 <div id="phone">
+<!-- ===== 🔒 锁屏（首帧即显示，避免闪加载页/桌面） ===== -->
+<div id="lockScreen">
+  <div class="lk-bg" id="lkBg"></div>
+  <div class="lk-tint"></div>
+  <div class="lk-in">
+    <div class="lk-status">
+      <span class="lk-sr">
+        <svg width="16" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><path d="M6.2 9.5a2.8 2.8 0 0 1 3.6 0"/></svg>
+        <span class="lk-batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="lk-clock">
+      <svg class="lk-lockico" id="lkLockIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.6" y="10.4" width="14.8" height="9.8" rx="2.6"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+      <div class="lk-date" id="lkDate"></div>
+      <div class="lk-time" id="lkTime">00:00</div>
+    </div>
+
+    <div class="lk-mid">
+      <div class="lk-sync" id="lkSync"><span class="lk-spin"></span><span>密码正确，正在同步云端数据…</span></div>
+    </div>
+
+    <div class="lk-bottom">
+      <div class="lk-hint" id="lkHint">输入密码</div>
+      <div class="lk-dots" id="lkDots"><i class="lk-dot"></i><i class="lk-dot"></i><i class="lk-dot"></i><i class="lk-dot"></i></div>
+      <div class="lk-keypad" id="lkKeypad">
+        <div class="lk-key" data-k="1"><span class="lk-kn">1</span></div>
+        <div class="lk-key" data-k="2"><span class="lk-kn">2</span><span class="lk-ks">ABC</span></div>
+        <div class="lk-key" data-k="3"><span class="lk-kn">3</span><span class="lk-ks">DEF</span></div>
+        <div class="lk-key" data-k="4"><span class="lk-kn">4</span><span class="lk-ks">GHI</span></div>
+        <div class="lk-key" data-k="5"><span class="lk-kn">5</span><span class="lk-ks">JKL</span></div>
+        <div class="lk-key" data-k="6"><span class="lk-kn">6</span><span class="lk-ks">MNO</span></div>
+        <div class="lk-key" data-k="7"><span class="lk-kn">7</span><span class="lk-ks">PQRS</span></div>
+        <div class="lk-key" data-k="8"><span class="lk-kn">8</span><span class="lk-ks">TUV</span></div>
+        <div class="lk-key" data-k="9"><span class="lk-kn">9</span><span class="lk-ks">WXYZ</span></div>
+        <div class="lk-key empty"></div>
+        <div class="lk-key" data-k="0"><span class="lk-kn">0</span></div>
+        <div class="lk-key fn" data-k="del"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h9.6A2.4 2.4 0 0 1 21 7.4v9.2a2.4 2.4 0 0 1-2.4 2.4H9L3 12z"/><path d="M12 9.6l4.8 4.8M16.8 9.6L12 14.4"/></svg></div>
+      </div>
+      <div class="lk-actions"><span id="lkEmergency">紧急</span><span id="lkCancel">取消</span></div>
+    </div>
+  </div>
+</div>
+<script>
+/* 二次进入 / 后退返回：立刻摘掉锁屏，别闪一下 */
+(function(){
+  var skip = false;
+  try{ skip = sessionStorage.getItem('bootAnimPlayed') === '1'; }catch(e){}
+  if(!skip){
+    try{
+      var n = performance.getEntriesByType('navigation')[0];
+      if(n && n.type === 'back_forward') skip = true;
+    }catch(e){}
+  }
+  if(skip){
+    var lk = document.getElementById('lockScreen');
+    if(lk && lk.parentNode) lk.parentNode.removeChild(lk);
+  }
+})();
+</script>
   <div id="statusbar"><span id="sbTime">00:00</span><span class="sb-right"><span class="sb-right">
   <span>5G</span>
   <span style="display:inline-flex;align-items:center;vertical-align:middle;">
@@ -4504,7 +4693,7 @@ body.has-status-blur #phone #statusbar.dark{
   </div>
 </div>
 <script>
-const APP_VER = 'v20261125_1';
+const APP_VER = 'v20261204_1';
 const cachedVer = localStorage.getItem('app_cached_ver');
 if (cachedVer !== APP_VER) {
   localStorage.setItem('app_cached_ver', APP_VER);
@@ -16464,6 +16653,18 @@ case 'sticker': {
       scrollBottom();
     } else {
       markChatUnread(c.id, cnt);
+      // 聊天列表正开着：把新消息刷出来（原来只更新红点、不重绘列表）
+      if (view.type === 'chats') { try { renderChats(); } catch(e){} }
+    }
+
+    // 主动打招呼来了新消息：响一次现有的消息提示音
+    if (typeof window.playNoticeSound === 'function') {
+      if (typeof _lockOpen !== 'undefined' && _lockOpen) {
+        // 还在锁屏，用户看不到 —— 先记下，解锁那一刻再响
+        window._pendingMsgSound = true;
+      } else {
+        try { window.playNoticeSound('message'); } catch(e){}
+      }
     }
   } catch (e) {
     console.warn('doAutoGreet 出错:', e);
@@ -23299,150 +23500,337 @@ try{
   }
 }catch(e){}
 
-// 满足任意一个「不该播」的条件，就直接移除加载画面
+// 满足任意一个「不该播」的条件，就直接移除锁屏
 if(DB.settings.showBootAnim === false || _bootPlayed || _isBackForward){
-  var _bl = document.getElementById('bootLoading');
-  if(_bl && _bl.parentNode) _bl.remove();
+  var _lkEl = document.getElementById('lockScreen');
+  if(_lkEl && _lkEl.parentNode) _lkEl.parentNode.removeChild(_lkEl);
+  // 不显示锁屏，但后台任务照样要跑
+  startBgJobs();
 }else{
   // 真·冷启动：盖个章，再播放
   try{ sessionStorage.setItem('bootAnimPlayed', '1'); }catch(e){}
-  runBootLoading();
+  initLockScreen();
 }
 
 
 }
 
 // ============================================================
-// 启动加载过渡
+// 🔒 锁屏（替代原来的启动加载动画）
+// 核心：锁屏只是入口，不承担"等加载"的职责
 // ============================================================
-function runBootLoading(){
-  var loading = document.getElementById('bootLoading');
-  if(!loading) return;
+var _lockOpen = false;      // 锁屏是否还在（提示音据此判断）
+var _lockBusy = false;      // 解锁流程中，禁止继续输入
+var _lockPw = '';           // 当前输入
+var _lockClockTimer = null;
+var _bgRunning = false;     // 后台任务是否在跑
+var _bgDone = false;        // 后台任务是否已完成
 
-  var quoteEl = document.getElementById('bootQuote');
-  var barEl   = document.getElementById('bootBarFill');
-  var sparkBox= document.getElementById('bootSparks');
+// 后台任务总线：与锁屏完全解耦，谁完成谁回调
+function startBgJobs(){
+  if(_bgRunning) return;
+  _bgRunning = true;
 
-  // ===== 文案库 =====
-  // A 类·氛围句
-  var quotesFixed = [
-    '嘘，世界刚醒','深呼吸，你到了','光来了','门开了一条缝',
-    '月亮还没来得及下班','风把窗帘吹得很轻','桌上的茶还温着','有人给你留了灯',
-    '云正慢慢走过屋顶','时钟走得比平时慢','要不要进来坐坐？','听见了吗，故事在响',
-    '猜猜今天会发生什么','别怕，慢慢来','把外面的吵闹关在门外','这里只剩下你和故事',
-    '今天也偷偷为你留了位置','一切刚刚好','欢迎回到这个小世界'
-  ];
-  // B 类·角色句模板（{name} 会被替换成随机角色名）
-  var quotesCharTemplates = [
-    '{name}正在偷吃你藏的零食','{name}正把想你写进日记',
-    '{name}刚刚抬头看了眼门口','{name}又把那句话咽了回去','{name}今天起得比你早',
-    '{name}的咖啡凉了第三次','{name}好像有话想说','{name}在等谁呢？',
-    '猜猜{name}今天心情如何','{name}：装作不在意','{name}假装没在等你',
-    '{name}偷偷占了靠窗的位置','{name}给你留了最后一块蛋糕','{name}把秘密说给了月亮',
-    '{name}练习了很多遍第一句话','{name}数着你上线的脚步声'
-  ];
+  var jobs = [];
+  try{ jobs.push(Promise.resolve(autoCheckWeatherUpdate())); }catch(e){}
+  try{ jobs.push(Promise.resolve(checkAutoGreet())); }catch(e){}
 
-  // ===== 生成一句文案 =====
-  function pickBootQuote(){
-    var names = [];
+  function done(){ _bgRunning = false; _bgDone = true; }
+  Promise.all(jobs).then(done, done);
+}
+
+function getLockPass(){
+  try{ return (DB.settings && DB.settings.lockPass) || '0000'; }catch(e){ return '0000'; }
+}
+
+// ---- 亮度探测：决定用白字还是黑字 ----
+function _lkLumFromCss(css){
+  var s = String(css || '');
+  var total = 0, n = 0, m;
+
+  var re6 = /#([0-9a-fA-F]{6})(?![0-9a-fA-F])/g;
+  while((m = re6.exec(s))){
+    var h = m[1];
+    total += 0.299 * parseInt(h.slice(0,2),16) + 0.587 * parseInt(h.slice(2,4),16) + 0.114 * parseInt(h.slice(4,6),16);
+    n++;
+  }
+  var re3 = /#([0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+  while((m = re3.exec(s))){
+    var h3 = m[1];
+    total += 0.299 * parseInt(h3[0]+h3[0],16) + 0.587 * parseInt(h3[1]+h3[1],16) + 0.114 * parseInt(h3[2]+h3[2],16);
+    n++;
+  }
+  var reRgb = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/g;
+  while((m = reRgb.exec(s))){
+    total += 0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3]);
+    n++;
+  }
+  return n ? (total / n) : -1;
+}
+
+function _lkLumFromImage(src, cb){
+  if(!src) return cb(-1);
+  var img = new Image();
+  var done = false;
+  function fin(v){ if(done) return; done = true; cb(v); }
+  img.onload = function(){
     try{
-      (DB.contacts || []).forEach(function(c){
-        if(c && c.name && c.inChatList) names.push(c.name);
-      });
-    }catch(e){}
+      var s = 24;
+      var cv = document.createElement('canvas');
+      cv.width = s; cv.height = s;
+      var ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, s, s);
+      var d = ctx.getImageData(0, 0, s, s).data;
+      var total = 0, cnt = 0;
+      for(var i = 0; i < d.length; i += 4){
+        if(d[i+3] < 24) continue;
+        total += 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+        cnt++;
+      }
+      fin(cnt ? total / cnt : -1);
+    }catch(e){ fin(-1); }
+  };
+  img.onerror = function(){ fin(-1); };
+  img.src = src;
+  setTimeout(function(){ fin(-1); }, 1500);
+}
 
-    var h = new Date().getHours();
-    var timed;
-    if(h >= 5 && h < 9)        timed = ['太阳刚打了个哈欠','清晨踮着脚走近','昨夜的梦还挂在窗边','早，世界刚睁眼'];
-    else if(h >= 9 && h < 12)  timed = ['阳光正好，风也温柔','上午在慢慢舒展','这个点最适合开始'];
-    else if(h >= 12 && h < 14) timed = ['吃饱了吗？','正午打了个盹','阳光懒懒地趴在桌上'];
-    else if(h >= 14 && h < 18) timed = ['午后的风有点困','阳光斜斜地照进来','喝杯茶再继续吧'];
-    else if(h >= 18 && h < 23) timed = ['华灯初上','夜色温柔地漫过来','每扇窗都亮起了灯','星星开始上班了'];
-    else                       timed = ['月亮值夜班中','全世界都睡了，除了想你的人','夜深了，故事更浓','嘘，别吵醒星星'];
+// 壁纸：直接跟随桌面壁纸，模糊成磨砂底
+function applyLockWallpaper(){
+  var screen = document.getElementById('lockScreen');
+  var bg = document.getElementById('lkBg');
+  if(!screen || !bg) return;
 
-    var r = Math.random();
-    if(names.length && r < 0.5){
-      var tpl = quotesCharTemplates[Math.floor(Math.random() * quotesCharTemplates.length)];
-      var name = names[Math.floor(Math.random() * names.length)];
-      return tpl.replace('{name}', name);
-    }else if(r < 0.78){
-      return timed[Math.floor(Math.random() * timed.length)];
-    }else{
-      return quotesFixed[Math.floor(Math.random() * quotesFixed.length)];
+  screen.style.setProperty('--blur', '6px');
+  screen.style.setProperty('--dim', '0.26');
+  screen.style.setProperty('--sat', '118%');
+
+  var raw = '';
+  try{ raw = (DB.desktop && DB.desktop.wallpaper) || ''; }catch(e){}
+
+  function setLight(lum){
+    if(lum > 148) screen.classList.add('light');
+    else screen.classList.remove('light');
+  }
+
+  var css = '';
+  try{ css = wallpaperToCss(raw); }catch(e){ css = ''; }
+
+  if(!css){
+    bg.style.backgroundImage = 'linear-gradient(155deg,#1b1730 0%,#2a1d3f 45%,#0d0b18 100%)';
+    setLight(-1);
+    return;
+  }
+
+  bg.style.backgroundImage = css;
+
+  var isImg = false;
+  try{ isImg = wallpaperIsImage(raw); }catch(e){ isImg = false; }
+
+  if(isImg){
+    bg.style.backgroundSize = 'cover';
+    bg.style.backgroundPosition = 'center';
+    var src = String(raw).trim()
+      .replace(/^url\(\s*['"]?/i, '')
+      .replace(/['"]?\s*\)$/, '');
+    _lkLumFromImage(src, setLight);
+  }else{
+    bg.style.backgroundSize = '';
+    bg.style.backgroundPosition = '';
+    setLight(_lkLumFromCss(css));
+  }
+}
+
+// 静态键盘只绑一次事件
+function bindLockUi(){
+  var box = document.getElementById('lkKeypad');
+  if(box && box.getAttribute('data-bound') !== '1'){
+    box.setAttribute('data-bound', '1');
+    box.addEventListener('click', function(e){
+      var t = e.target;
+      while(t && t !== box && !(t.className && String(t.className).indexOf('lk-key') === 0)){
+        t = t.parentNode;
+      }
+      if(!t || t === box) return;
+      var k = t.getAttribute('data-k');
+      if(!k) return;
+      if(k === 'del') lkDelete(); else lkPress(k);
+    });
+  }
+
+  var cancel = document.getElementById('lkCancel');
+  if(cancel && cancel.getAttribute('data-bound') !== '1'){
+    cancel.setAttribute('data-bound', '1');
+    cancel.addEventListener('click', function(){
+      if(!_lockOpen || _lockBusy) return;
+      _lockPw = '';
+      lkRenderDots();
+      lkHint('输入密码', '');
+    });
+  }
+
+  var emergency = document.getElementById('lkEmergency');
+  if(emergency && emergency.getAttribute('data-bound') !== '1'){
+    emergency.setAttribute('data-bound', '1');
+    emergency.addEventListener('click', function(){
+      lkHint('紧急呼叫不可用', '');
+    });
+  }
+}
+
+function lkUpdateClock(){
+  var d = new Date();
+  var hh = d.getHours(), mm = d.getMinutes();
+  var t = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  var a = document.getElementById('lkTime');
+  var c = document.getElementById('lkDate');
+  if(a) a.textContent = t;
+  if(c){
+    var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+    c.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd;
+  }
+}
+
+function lkRenderDots(){
+  var ds = document.querySelectorAll('#lkDots .lk-dot');
+  for(var i = 0; i < ds.length; i++){
+    ds[i].className = 'lk-dot' + (i < _lockPw.length ? ' fill' : '');
+  }
+}
+
+function lkHint(text, cls){
+  var h = document.getElementById('lkHint');
+  if(!h) return;
+  h.textContent = text;
+  h.className = 'lk-hint' + (cls ? ' ' + cls : '');
+}
+
+function lkPress(n){
+  if(!_lockOpen || _lockBusy) return;
+  if(_lockPw.length >= 4) return;
+  _lockPw += n;
+  lkRenderDots();
+  if(_lockPw.length === 4) setTimeout(lkCheckPass, 110);
+}
+
+function lkDelete(){
+  if(!_lockOpen || _lockBusy) return;
+  if(!_lockPw) return;
+  _lockPw = _lockPw.slice(0, -1);
+  lkRenderDots();
+  lkHint('输入密码', '');
+}
+
+function lkCheckPass(){
+  if(_lockPw !== getLockPass()){
+    var dots = document.getElementById('lkDots');
+    if(dots){
+      dots.className = 'lk-dots shake';
+      var list = dots.querySelectorAll('.lk-dot');
+      for(var i = 0; i < list.length; i++) list[i].className = 'lk-dot err';
     }
-  }
-
-  // ===== 显示文案（带淡入动画） =====
-  function showRandomQuote(){
-    if(!quoteEl) return;
-    quoteEl.classList.remove('show');
-    void quoteEl.offsetWidth;
-    quoteEl.textContent = pickBootQuote();
-    quoteEl.classList.add('show');
-  }
-
-  // ===== 生成飘落小元素（颜色跟主题走） =====
-  if(sparkBox){
-    var icons = ['✦','·','❁','✿','♡','✧','•'];
-    for(var i=0;i<16;i++){
-      var s = document.createElement('span');
-      s.textContent = icons[Math.floor(Math.random()*icons.length)];
-      s.style.left = Math.random()*100 + '%';
-      s.style.fontSize = (10 + Math.random()*12) + 'px';
-      s.style.animationDuration = (7 + Math.random()*7) + 's';
-      s.style.animationDelay = (Math.random()*8) + 's';
-      s.style.filter = 'hue-rotate(' + (Math.floor(Math.random()*100)-50) + 'deg) brightness(1.05)';
-      sparkBox.appendChild(s);
-    }
-  }
-
-  // ===== 首次显示 + 每 2 秒换一句 =====
-  showRandomQuote();
-  var quoteTimer = setInterval(showRandomQuote, 2000);
-
-var MIN_MS = 5000;   // 最少显示 5 秒
-var MAX_MS = 9000;   // 最多显示 9 秒
-  var startTime = Date.now();
-  var finished = false;
-
-  function hide(){
-    if(finished) return;
-    finished = true;
-    clearInterval(quoteTimer);
-    clearInterval(progressTimer);
-    loading.classList.add('boot-hide');
+    lkHint('密码错误，请重试', 'err');
     setTimeout(function(){
-      if(loading && loading.parentNode) loading.remove();
-    }, 900);
+      var d2 = document.getElementById('lkDots');
+      if(d2) d2.className = 'lk-dots';
+      _lockPw = '';
+      lkRenderDots();
+      lkHint('输入密码', '');
+    }, 620);
+    return;
+  }
+  lkUnlock();
+}
+
+var LK_SYNC_MIN = 2000;   // 「正在同步」至少停留多久
+var LK_SYNC_MAX = 5000;   // 最多等这么久，然后直接进桌面
+
+function lkUnlock(){
+  if(_lockBusy) return;
+  _lockBusy = true;
+
+  var dots = document.getElementById('lkDots');
+  if(dots){
+    var list = dots.querySelectorAll('.lk-dot');
+    for(var i = 0; i < list.length; i++) list[i].className = 'lk-dot ok';
+  }
+  lkHint('密码正确', 'ok');
+
+  var ico = document.getElementById('lkLockIco');
+  if(ico) ico.style.opacity = '0';
+
+  // 后台已经跑完 —— 直接解锁，一秒都不多等
+  if(_bgDone){
+    setTimeout(function(){ lkFinish(); }, 280);
+    return;
   }
 
-  // ===== 后台任务：更新天气 + 自动打招呼 =====
-  var tasksDone = false;
-  Promise.resolve()
-    .then(function(){ try{ autoCheckWeatherUpdate(); }catch(e){} })
-    .then(function(){ try{ return checkAutoGreet(); }catch(e){} })
-    .then(function(){ tasksDone = true; })
-    .catch(function(){ tasksDone = true; });
+  // 后台还没跑完 —— 显示"正在同步"，等它完成或超时
+  var sync = document.getElementById('lkSync');
+  if(sync) sync.className = 'lk-sync on';
 
-  // ===== 进度条 + 提前结束判断 =====
-  var progressTimer = setInterval(function(){
-    var elapsed = Date.now() - startTime;
-    var p = Math.min(100, elapsed / MAX_MS * 100);
-    if(barEl) barEl.style.width = p + '%';
-
-    var weatherIdle = (typeof _weatherUpdating === 'undefined') || !_weatherUpdating;
-    if(tasksDone && weatherIdle && elapsed >= MIN_MS){
-      if(barEl) barEl.style.width = '100%';
-      hide();
+  var t0 = Date.now();
+  var timer = setInterval(function(){
+    var t = Date.now() - t0;
+    if(t >= LK_SYNC_MAX || (_bgDone && t >= LK_SYNC_MIN)){
+      clearInterval(timer);
+      lkFinish();
     }
   }, 100);
-
-  // ===== 兜底：最多 5 秒强制结束 =====
-  setTimeout(function(){
-    if(barEl) barEl.style.width = '100%';
-    hide();
-  }, MAX_MS);
 }
+
+function lkFinish(){
+  var lock = document.getElementById('lockScreen');
+  _lockOpen = false;          // 从这一刻起，新消息可以响提示音
+  // 锁屏期间攒下的新消息提示音，这一刻补响
+  if (window._pendingMsgSound) {
+    window._pendingMsgSound = false;
+    try { window.playNoticeSound('message'); } catch(e){}
+  }
+  _lockPw = '';
+  if(_lockClockTimer){ clearInterval(_lockClockTimer); _lockClockTimer = null; }
+
+  // 解锁瞬间把红点刷一次，别让用户看着旧状态
+  try { if (typeof refreshChatBadges === 'function') refreshChatBadges(); } catch(e){}
+
+  if(!lock){ _lockBusy = false; return; }
+
+  lock.className = 'lk-out';
+  setTimeout(function(){
+    if(lock && lock.parentNode) lock.parentNode.removeChild(lock);
+    _lockBusy = false;
+  }, 700);
+}
+
+function initLockScreen(){
+  var lock = document.getElementById('lockScreen');
+  if(!lock){ startBgJobs(); return; }
+
+  applyLockWallpaper();
+  bindLockUi();
+
+  _lockPw = '';
+  _lockBusy = false;
+  _lockOpen = true;
+  lkRenderDots();
+  lkHint('输入密码', '');
+
+  lkUpdateClock();
+  if(_lockClockTimer) clearInterval(_lockClockTimer);
+  _lockClockTimer = setInterval(lkUpdateClock, 1000);
+
+  // 后台任务和锁屏同时开始跑，谁也不等谁
+  startBgJobs();
+}
+
+// 物理键盘（电脑上调试方便）
+document.addEventListener('keydown', function(e){
+  if(!_lockOpen || _lockBusy) return;
+  var ae = document.activeElement;
+  if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+  if(/^[0-9]$/.test(e.key)){ lkPress(e.key); }
+  else if(e.key === 'Backspace'){ e.preventDefault(); lkDelete(); }
+});
 // ===== 导出：纯净人设卡（只含人设文字，不含聊天/记忆/心动值/查手机/头像） =====
 function exportCharProfile(id) {
   var c = getC(id);
