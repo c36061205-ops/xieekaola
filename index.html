@@ -4476,25 +4476,20 @@ body.has-status-blur #phone #statusbar.dark{
 
 /* 状态栏 */
 .lk-status{
-  flex:none; height:48px;
+  flex:none; height:44px;
   display:flex; align-items:center; justify-content:flex-end;
-  padding:0 2px; opacity:.95;
+  padding:10px 18px 0 18px; color:var(--theme);
 }
-.lk-sr{ display:flex; align-items:center; gap:6px; }
-.lk-batt{
-  width:24px; height:12px; border:1.4px solid var(--stroke); border-radius:3.5px;
-  padding:1.5px; position:relative; display:inline-block;
-}
-.lk-batt i{ display:block; height:100%; width:78%; background:var(--fg); border-radius:1.5px; }
-.lk-batt::after{
-  content:''; position:absolute; right:-3.6px; top:3.4px;
-  width:1.8px; height:4px; background:var(--stroke); border-radius:0 1px 1px 0;
-}
+.lk-status .sb-right{ display:flex; align-items:center; gap:6px; font-size:12px; }
+#lockScreen:not(.light) .lk-status{ text-shadow:0 1px 6px rgba(0,0,0,.28); }
+#lockScreen.light .lk-status{ text-shadow:0 1px 4px rgba(255,255,255,.65); }
 
 /* 时钟区 */
 .lk-clock{ flex:none; display:flex; flex-direction:column; align-items:center; padding-top:4px; }
 .lk-lockico{ width:21px; height:21px; opacity:.92; margin-bottom:9px; transition:opacity .3s; }
-.lk-date{ font-size:16px; font-weight:500; letter-spacing:.5px; opacity:.95; }
+.lk-date{ font-size:15px; font-weight:500; letter-spacing:.5px; opacity:.95; display:flex; align-items:center; gap:8px; }
+.lk-date .lk-deco{ font-size:12px; opacity:.7; }
+.lk-date .lk-motto{ font-weight:400; opacity:.82; letter-spacing:.4px; }
 .lk-time{
   font-size:clamp(54px, 10.1vh, 88px);
   line-height:1.0; font-weight:200; letter-spacing:-2.5px;
@@ -4529,6 +4524,9 @@ body.has-status-blur #phone #statusbar.dark{
   animation:lkSpin .8s linear infinite;
 }
 @keyframes lkSpin{ to{ transform:rotate(360deg); } }
+.lk-star{ font-size:11px; opacity:.55; animation:lkTw 1.6s ease-in-out infinite; }
+.lk-star.r{ animation-delay:.8s; }
+@keyframes lkTw{ 0%,100%{opacity:.35;} 50%{opacity:.8;} }
 
 /* 底部 */
 .lk-bottom{ flex:none; }
@@ -4607,10 +4605,15 @@ body.has-status-blur #phone #statusbar.dark{
   <div class="lk-tint"></div>
   <div class="lk-in">
     <div class="lk-status">
-      <span class="lk-sr">
-        <svg width="16" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
-        <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><path d="M6.2 9.5a2.8 2.8 0 0 1 3.6 0"/></svg>
-        <span class="lk-batt"><i></i></span>
+      <span class="sb-right">
+        <span>5G</span>
+        <span style="display:inline-flex;align-items:center;vertical-align:middle;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="10" width="3" height="10" rx="1"/><rect x="12" y="5" width="3" height="15" rx="1"/><rect x="17" y="1" width="3" height="19" rx="1"/></svg>
+        </span>
+        <span style="display:inline-flex;align-items:center;vertical-align:middle;">
+          <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><path d="M6.2 9.5a2.8 2.8 0 0 1 3.6 0"/></svg>
+        </span>
+        <span class="batt"><i style="width:80%"></i></span>
       </span>
     </div>
 
@@ -4621,7 +4624,7 @@ body.has-status-blur #phone #statusbar.dark{
     </div>
 
     <div class="lk-mid">
-      <div class="lk-sync" id="lkSync"><span class="lk-spin"></span><span>密码正确，正在同步云端数据…</span></div>
+      <div class="lk-sync" id="lkSync"><span class="lk-star">✦</span><span class="lk-spin"></span><span>密码正确，正在同步云端数据…</span><span class="lk-star r">✦</span></div>
     </div>
 
     <div class="lk-bottom">
@@ -4672,6 +4675,9 @@ body.has-status-blur #phone #statusbar.dark{
       <rect x="17" y="1" width="3" height="19" rx="1" fill="currentColor"/>
     </svg>
   </span>
+  <span style="display:inline-flex;align-items:center;vertical-align:middle;">
+    <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0"/><path d="M6.2 9.5a2.8 2.8 0 0 1 3.6 0"/></svg>
+  </span>
 </span><span class="batt"><i id="battLvl" style="width:80%"></i></span></span></div>
   <div id="topbar" style="display:none"><span class="tb-btn" id="tbLeft"></span><span id="tbTitle"></span><span class="tb-btn r" id="tbRight"></span></div>
   <div id="content"></div>
@@ -4698,7 +4704,7 @@ body.has-status-blur #phone #statusbar.dark{
   </div>
 </div>
 <script>
-const APP_VER = 'v20261206_1';
+const APP_VER = 'v20261207_1';
 const cachedVer = localStorage.getItem('app_cached_ver');
 if (cachedVer !== APP_VER) {
   localStorage.setItem('app_cached_ver', APP_VER);
@@ -23711,7 +23717,9 @@ function lkUpdateClock(){
   if(a) a.textContent = t;
   if(c){
     var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
-    c.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd;
+    var motto = (typeof LK_MOTTOS !== 'undefined' && LK_MOTTOS[d.getDay()]) || '';
+    c.innerHTML = '<span class="lk-dt">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd + '</span>' +
+      '<span class="lk-deco">✧˖</span><span class="lk-motto">' + motto + '</span><span class="lk-deco">˖✧</span>';
   }
 }
 
@@ -23767,7 +23775,17 @@ function lkCheckPass(){
 }
 
 var LK_SYNC_MIN = 2000;   // 「正在同步」至少停留多久
-var LK_SYNC_MAX = 5000;   // 最多等这么久，然后直接进桌面
+var LK_SYNC_MAX = 7000;   // 最多等这么久，然后直接进桌面
+// 一周七天锁屏短句（索引 0=周日 … 6=周六）
+var LK_MOTTOS = [
+  '好好休息，明天见',
+  '慢慢来，比较快',
+  '今天也值得开心',
+  '一周过半，辛苦啦',
+  '小事里藏着光',
+  '再撑一下，就周末',
+  '今天只负责放松'
+];
 
 function lkUnlock(){
   if(_lockBusy) return;
@@ -24250,7 +24268,7 @@ function openExportModal() {
   };
   phone.appendChild(mo);
 }
-function doExport() {
+async function doExport() {
   var data = {};
 
   // ===== 原有模块 =====
@@ -24262,36 +24280,58 @@ function doExport() {
   if (document.getElementById('exp_stickers').checked) data.stickers = DB.stickers;
 
   if (document.getElementById('exp_settings').checked) {
-    data.settings = DB.settings;   // ← 改成完整导出，不再截断
+    data.settings = DB.settings;   // ← 完整导出，不再截断
     data.me = DB.me;
+    // 自定义主题色（存在 localStorage），随配置一起备份
+    try {
+      var tc = localStorage.getItem('myrp_theme_colors');
+      if (tc) data.themeColors = JSON.parse(tc);
+    } catch(e){}
   }
 
-  // ===== 🆕 新增：全局独立数据（始终随 settings 一起导出，无需额外勾选） =====
-  if (document.getElementById('exp_settings').checked) {
-    data.lorebook = DB.lorebook || [];
-    data.events = DB.events || [];
-    data.anniversaries = DB.anniversaries || [];
-    data.floating = DB.floating || {};
-    data.floatingUnread = DB.floatingUnread || 0;
-    data.memoUnread = DB.memoUnread || {};
-    data.customNotes = DB.customNotes || [];
-    data.imgQuota = DB.imgQuota || {};
-    data.imgUsage = DB.imgUsage || { date: '', counts: {} };
-    data.shopItems = DB.shopItems || [];
-    data.shopLastGenerated = DB.shopLastGenerated || 0;
-    data.shopLastSent = DB.shopLastSent || {};
-    data.coins = DB.coins || 0;
-    data.desktop = DB.desktop || { wallpaper: '', apps: [], _activeWorld: null };
-    data.momentUnread = DB.momentUnread || 0;
-    data.momentReplyUnread = DB.momentReplyUnread || 0;
-    data._c2cRecent = DB._c2cRecent || [];
-  }
+  // ===== 全局独立数据（无条件随包导出，避免漏勾配置导致丢失） =====
+  data.lorebook = DB.lorebook || [];
+  data.events = DB.events || [];
+  data.anniversaries = DB.anniversaries || [];
+  data.floating = DB.floating || {};
+  data.floatingUnread = DB.floatingUnread || 0;
+  data.memoUnread = DB.memoUnread || {};
+  data.customNotes = DB.customNotes || [];
+  data.imgQuota = DB.imgQuota || {};
+  data.imgUsage = DB.imgUsage || { date: '', counts: {} };
+  data.shopItems = DB.shopItems || [];
+  data.shopLastGenerated = DB.shopLastGenerated || 0;
+  data.shopLastSent = DB.shopLastSent || {};
+  data.coins = DB.coins || 0;
+  data.desktop = DB.desktop || { wallpaper: '', apps: [], _activeWorld: null };
+  data.momentUnread = DB.momentUnread || 0;
+  data.momentReplyUnread = DB.momentReplyUnread || 0;
+  data._c2cRecent = DB._c2cRecent || [];
+  // ===== 本次补漏：此前未进备份的全局字段 =====
+  data.worldMe = DB.worldMe || {};
+  data.lorebooks = DB.lorebooks || [];
+  data.worldShops = DB.worldShops || {};
+  data.hearts = DB.hearts || 0;
+  data.heartsTotal = DB.heartsTotal || 0;
+  data.heartLog = DB.heartLog || [];
+  data.heartMile = DB.heartMile || {};
+  data._c2cLastRun = DB._c2cLastRun || 0;
 
   // ===== API Key 单独控制 =====
   var includeKey = document.getElementById('exp_apikey').checked;
   if (data.settings && !includeKey) {
     data.settings = JSON.parse(JSON.stringify(data.settings));
     delete data.settings.apiKey;
+  }
+
+  // ===== 图片库（IndexedDB）：勾选聊天或朋友圈时一并打包 =====
+  var wantImages = document.getElementById('exp_chats').checked || document.getElementById('exp_moments').checked;
+  if (wantImages) {
+    popLoading('正在打包图片…');
+    try {
+      data.images = await exportImages();
+    } catch(e) { data.images = {}; }
+    popClose();
   }
 
   // 检查有没有导出任何内容
@@ -24301,14 +24341,15 @@ function doExport() {
     return;
   }
 
-  data._exportVersion = '2.0';
+  data._exportVersion = '2.1';
   data._exportTime = new Date().toISOString();
 
   var jsonStr = JSON.stringify(data, null, 2);
   var dateStr = new Date().toISOString().slice(0, 10);
   downloadJSON(jsonStr, 'backup_' + dateStr + '.json');
   closeModal();
-  popTip('导出成功！共导出 ' + keys.length + ' 个模块', { icon: '✅', title: '完成' });
+  var imgCount = data.images ? Object.keys(data.images).length : 0;
+  popTip('导出成功！共导出 ' + keys.length + ' 个模块' + (imgCount ? '，含 ' + imgCount + ' 张图片' : ''), { icon: '✅', title: '完成' });
 }
 function importData() {
   var inp = document.createElement('input');
@@ -24346,12 +24387,17 @@ function importData() {
         if (imported.shopItems) modules.push('商店缓存');
         if (imported.coins !== undefined) modules.push('金币');
         if (imported.desktop) modules.push('桌面配置');
+        if (imported.worldMe) modules.push('平行世界档案');
+        if (imported.lorebooks) modules.push('世界书分组');
+        if (imported.worldShops) modules.push('分世界商城');
+        if (imported.hearts !== undefined) modules.push('心动值');
+        if (imported.images) modules.push('图片');
 
         var msg = '即将导入以下模块：\n\n• ' + modules.join('\n• ') + '\n\n';
         msg += '⚠️ 这将覆盖当前设备上「' + modules.join('」、「') + '」的现有数据。\n';
         msg += '备份文件中没有的模块将原样保留。\n\n确定继续吗？';
 
-        popConfirm(msg, function() {
+        popConfirm(msg, async function() {
           // ===== 原有模块 =====
           if (imported.contacts) DB.contacts = imported.contacts;
           if (imported.chats) DB.chats = imported.chats;
@@ -24380,10 +24426,30 @@ function importData() {
           if (imported.momentUnread !== undefined) DB.momentUnread = imported.momentUnread;
           if (imported.momentReplyUnread !== undefined) DB.momentReplyUnread = imported.momentReplyUnread;
           if (imported._c2cRecent) DB._c2cRecent = imported._c2cRecent;
+          // ===== 本次补漏：此前未恢复的全局字段 =====
+          if (imported.worldMe) DB.worldMe = imported.worldMe;
+          if (imported.lorebooks) DB.lorebooks = imported.lorebooks;
+          if (imported.worldShops) DB.worldShops = imported.worldShops;
+          if (imported.hearts !== undefined) DB.hearts = imported.hearts;
+          if (imported.heartsTotal !== undefined) DB.heartsTotal = imported.heartsTotal;
+          if (imported.heartLog) DB.heartLog = imported.heartLog;
+          if (imported.heartMile) DB.heartMile = imported.heartMile;
+          if (imported._c2cLastRun !== undefined) DB._c2cLastRun = imported._c2cLastRun;
+          // 自定义主题色
+          if (imported.themeColors) {
+            try { localStorage.setItem('myrp_theme_colors', JSON.stringify(imported.themeColors)); } catch(e){}
+          }
 
           save();
+          // 图片写回（异步，等写完再刷新界面）
+          if (imported.images) {
+            popLoading('正在恢复图片…');
+            await importImages(imported.images);
+            popClose();
+          }
           render();
-          popTip('导入成功！已覆盖 ' + modules.length + ' 个模块', { icon: '✅', title: '完成' });
+          var impImg = imported.images ? Object.keys(imported.images).length : 0;
+          popTip('导入成功！已覆盖 ' + modules.length + ' 个模块' + (impImg ? '，恢复 ' + impImg + ' 张图片' : ''), { icon: '✅', title: '完成' });
         }, { icon: '📥', title: '确认导入', ok: '确定导入', cancel: '取消' });
 
       } catch (err) {
@@ -24508,6 +24574,48 @@ async function getImage(id){
     const r = tx.objectStore('imgs').get(id);
     r.onsuccess = function(){ resolve(r.result ? r.result.b64 : ''); };
     r.onerror = function(){ resolve(''); };
+  });
+}
+
+// ===== 备份用：把图片库全量读出（含 b64），供导出打包 =====
+function exportImages(){
+  return new Promise(function(resolve){
+    _openImgDB().then(function(db){
+      var tx = db.transaction('imgs','readonly');
+      var store = tx.objectStore('imgs');
+      var keysReq = store.getAllKeys();
+      keysReq.onsuccess = function(){
+        var keys = keysReq.result || [];
+        var out = {};
+        if(!keys.length) return resolve(out);
+        var done = 0;
+        keys.forEach(function(k){
+          var rq = store.get(k);
+          rq.onsuccess = function(){
+            if(rq.result) out[k] = rq.result;
+            if(++done === keys.length) resolve(out);
+          };
+          rq.onerror = function(){ if(++done === keys.length) resolve(out); };
+        });
+      };
+      keysReq.onerror = function(){ resolve({}); };
+    }).catch(function(){ resolve({}); });
+  });
+}
+
+// ===== 备份用：把备份里的图片写回图片库（按 id 覆盖，不清空现有图），返回写入张数 =====
+function importImages(images){
+  return new Promise(function(resolve){
+    if(!images || typeof images !== 'object') return resolve(0);
+    var ids = Object.keys(images);
+    if(!ids.length) return resolve(0);
+    _openImgDB().then(function(db){
+      var tx = db.transaction('imgs','readwrite');
+      var store = tx.objectStore('imgs');
+      ids.forEach(function(id){ store.put(images[id], id); });
+      tx.oncomplete = function(){ resolve(ids.length); };
+      tx.onerror = function(){ resolve(ids.length); };
+    }).catch(function(){ resolve(0); });
   });
 }
 
